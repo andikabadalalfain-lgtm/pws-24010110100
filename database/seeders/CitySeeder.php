@@ -10,7 +10,7 @@ class CitySeeder extends Seeder
 {
     public function run(): void
     {
-        $province = Province::where('code', 'ACEH')->firstOrFail();
+        $province = Province::where('code', '11')->firstOrFail();
 
         $cities = [
             ['code' => '11.71', 'name' => 'Kota Banda Aceh'],
