@@ -46,9 +46,13 @@ class ProvinceController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Province $province)
+   public function destroy(Province $province)
     {
-        $province->delete();
-        return response()->noContent();
+    abort_if($province->cities()->exists(), 409, 'Province still has cities.');
+
+    $province->delete();
+
+    return response()->noContent();
     }
+
 }
