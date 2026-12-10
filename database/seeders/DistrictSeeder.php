@@ -10,11 +10,7 @@ class DistrictSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([
-            ProvinceSeeder::class,
-            CitySeeder::class,
-            DistrictSeeder::class,
-        ]);
+        
         $districts = [
             '11.71' => [
                 ['code' => '11.71.01', 'name' => 'Meuraxa'],
