@@ -1,25 +1,23 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+namespace App\Models;
 
-return new class extends Migration
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable(['province_id', 'code', 'name'])]
+class City extends Model
 {
-    public function up(): void
+    use SoftDeletes;
+
+    public function province()
     {
-        Schema::create('districts', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('city_id')->constrained();
-            $table->string('code', 10)->unique();
-            $table->string('name', 100);
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        return $this->belongsTo(Province::class);
     }
 
-    public function down(): void
+    public function districts()
     {
-        Schema::dropIfExists('districts');
+        return $this->hasMany(District::class);
     }
-};
+}
