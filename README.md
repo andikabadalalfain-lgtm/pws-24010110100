@@ -1,58 +1,83 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Tugas 1 & 2 – Pemrograman Web Service
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API Wilayah: City dan District (Laravel 13, database `webservice-laravel`).
 
-## About Laravel
+## Identitas
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| | |
+|---|---|
+| Nama | (Andika Badal Alfain) |
+| NIM | (24010110100) |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Perhitungan Nomor Provinsi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Rumus: `nomor provinsi = (dua digit terakhir NIM mod 38) + 1`
 
-## Learning Laravel
+- Dua digit terakhir NIM: 00
+- 00 mod 38 = 0
+- Nomor provinsi = 0 + 1 = **1**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Nomor 1 adalah **Aceh**. Kode wilayah Kemendagri: `11`, kode singkatan di seeder: `ACEH`.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Menjalankan Project
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Pastikan MySQL di XAMPP sudah menyala dan database `webservice-laravel` sudah dibuat. Semua URL diawali `/api` dan dikirim dengan header `Accept: application/json`.
 
-## Contributing
+## Data Seeder (Aceh)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- 4 kota: Kota Banda Aceh (`11.71`), Kota Sabang (`11.72`), Kota Langsa (`11.73`), Kota Lhokseumawe (`11.74`)
+- 9 kecamatan, minimal 2 untuk setiap kota (contoh kode: `11.71.01`)
 
-## Code of Conduct
+## Endpoint City
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Method | URL | Keterangan | Status |
+|---|---|---|---|
+| GET | `/api/cities` | Daftar kota, paginasi 10 per halaman, urut `code` | 200 |
+| GET | `/api/provinces/{province}/cities` | Daftar kota di satu provinsi | 200 / 404 |
+| GET | `/api/cities/{city}` | Detail kota beserta `province` | 200 / 404 |
+| POST | `/api/cities` | Tambah kota | 201 / 422 |
+| PUT / PATCH | `/api/cities/{city}` | Ubah kota (PUT wajib lengkap, PATCH boleh sebagian) | 200 / 422 |
+| DELETE | `/api/cities/{city}` | Hapus kota (soft delete) | 204 / 409 |
 
-## Security Vulnerabilities
+Field: `province_id`, `code`, `name`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+`DELETE /api/cities/{city}` mengembalikan 409 `City still has districts.` jika kota masih punya kecamatan.
 
-## License
+## Endpoint District
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Method | URL | Keterangan | Status |
+|---|---|---|---|
+| GET | `/api/districts` | Daftar kecamatan, paginasi 10 per halaman, urut `code` | 200 |
+| GET | `/api/cities/{city}/districts` | Daftar kecamatan di satu kota | 200 / 404 |
+| GET | `/api/districts/{district}` | Detail kecamatan beserta `city` | 200 / 404 |
+| POST | `/api/districts` | Tambah kecamatan | 201 / 422 |
+| PUT / PATCH | `/api/districts/{district}` | Ubah kecamatan (PUT wajib lengkap, PATCH boleh sebagian) | 200 / 422 |
+| DELETE | `/api/districts/{district}` | Hapus kecamatan (soft delete) | 204 |
+
+Field: `city_id`, `code`, `name`.
+
+## Aturan Penghapusan
+
+- `DELETE /api/provinces/{province}` mengembalikan 409 `Province still has cities.` jika provinsi masih punya kota.
+- `DELETE /api/cities/{city}` mengembalikan 409 `City still has districts.` jika kota masih punya kecamatan.
+
+## Validasi (422)
+
+| Field | Aturan |
+|---|---|
+| `province_id` / `city_id` | wajib, integer, harus ada di tabel induk dan belum dihapus |
+| `code` | wajib, string, maks 10, unique (kode milik sendiri boleh dikirim ulang saat mengubah) |
+| `name` | wajib, string, maks 100 |
+
+## Respons 404
+
+- ID yang tidak ada: `Data not found.`
+- URL yang tidak ada: `Endpoint not found.`
