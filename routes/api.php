@@ -15,3 +15,5 @@ Route::get('/user', function (Request $request) {
 Route::apiResource('provinces',ProvinceController::class);
 Route::get('provinces/{province}/cities', [CityController::class, 'indexByProvince']);
 Route::apiResource('cities', CityController::class);
+Route::get('cities/{city}/districts', [DistrictController::class, 'indexByCity']);
+Route::apiResource('districts', DistrictController::class);
